@@ -3,6 +3,7 @@ import { sampleSource } from './sample.ts';
 export type Commit = { sha: string; message: string; date: string; files: string[] };
 
 export interface CodeSource {
+  listDates(): Promise<string[]>;
   listCommits(date: string): Promise<Commit[]>;
   getDiff(sha: string): Promise<string>;
   getSyllabus(): Promise<string>;

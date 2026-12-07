@@ -9,6 +9,10 @@ async function allCommits(): Promise<Commit[]> {
 }
 
 export const sampleSource: CodeSource = {
+  async listDates() {
+    const dates = new Set((await allCommits()).map((c) => c.date));
+    return [...dates].sort().reverse();
+  },
   async listCommits(date) {
     const commits = await allCommits();
     return commits.filter((c) => c.date === date);

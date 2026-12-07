@@ -1,6 +1,7 @@
+import { extractLines, type CodeLine } from './code-lines.ts';
 import { sourceFor } from './sources/source.ts';
 import type { Store } from './store.ts';
-import type { ClassAnalysis, Note, Personal } from './types.ts';
+import type { ClassAnalysis, Item, Note, Personal } from './types.ts';
 
 export type Deps = {
   store: Store;
@@ -62,4 +63,32 @@ export async function makeNote(deps: Deps, token: string, date: string, memo: st
   };
   deps.store.saveNote(note);
   return { ok: true, note };
+}
+
+export async function codeForItems(
+  cls: { source: string; syllabus: string },
+  date: string,
+  items: Item[],
+): Promise<Map<string, CodeLine[]>> {
+  const source = sourceFor(cls);
+  const commits = await source.listCommits(date);
+  const diffs = new Map<string, string>();
+  const diffOf = async (sha: string) => {
+    if (!diffs.has(sha)) diffs.set(sha, await source.getDiff(sha));
+    return diffs.get(sha)!;
+  };
+  const result = new Map<string, CodeLine[]>();
+  for (const item of items) {
+    const touching = commits.filter((c) => c.files.includes(item.file));
+    const own = item.evidence.type === 'commit' ? touching.find((c) => c.sha === item.evidence.ref) : undefined;
+    const candidates = own ? [own] : [...touching].reverse();
+    for (const commit of candidates) {
+      const lines = extractLines(await diffOf(commit.sha), item.file, item.lines);
+      if (lines.length) {
+        result.set(item.id, lines);
+        break;
+      }
+    }
+  }
+  return result;
 }

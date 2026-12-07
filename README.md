@@ -26,8 +26,10 @@
 
 지금 되는 것
 - 예시 반(지어낸 수업 이틀치) 반 분류와 학생 노트
-- 학생 링크 화면, 노트 화면, 지난 노트 목록
-- 운영자 화면에서 반 만들기, 학생 추가, 학생 링크 보기(`ADMIN_KEY`)
+- 노트에 해당 코드 줄을 커밋 diff에서 꺼내 같이 보여 주기(오늘 바뀐 줄은 초록 바탕)
+- 학생 화면: 수업이 있는 날짜를 출처에서 읽어 고르기, 지난 노트 목록, 정리하는 동안 대기 화면
+- 첫 화면에서 예시 학생으로 바로 열기(`DEMO_STUDENT_TOKEN`)
+- 운영자 화면에서 반 만들기, 학생 추가, 학생 링크 복사(`ADMIN_KEY`)
 - 같은 반 같은 날 분류 한 번, 학생 분리, 이미 아는 것 근거 확인 테스트
 
 아직 안 되는 것
@@ -43,7 +45,7 @@ Node.js 22.19 이상과 Anthropic API 키가 필요합니다.
 
 ```bash
 npm install
-cp .env.example .env    # ANTHROPIC_API_KEY와 ADMIN_KEY를 채운다
+cp .env.example .env    # ANTHROPIC_API_KEY, ADMIN_KEY를 채운다. DEMO_STUDENT_TOKEN은 선택
 npm run seed            # 예시 반과 학생 링크 두 개를 만든다
 npm run dev             # http://localhost:5173
 ```
