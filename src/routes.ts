@@ -12,7 +12,7 @@ export function createApp(deps: Deps) {
     return student && cls ? { student, cls } : null;
   }
 
-  app.get('/', (c) => c.html(page('오늘 볼 코드', '<h1>오늘 볼 코드</h1><p>받은 학생 링크로 들어오세요.</p>')));
+  app.get('/', (c) => c.html(page('오늘 볼 코드', '<h1>수업 코드 정리</h1><p class="muted">운영자에게 받은 학생 링크로 들어옵니다.</p>')));
 
   app.get('/s/:token', (c) => {
     const found = studentOf(c.req.param('token'));
