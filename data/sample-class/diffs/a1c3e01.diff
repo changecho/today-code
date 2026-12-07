@@ -1,0 +1,19 @@
+diff --git a/notebooks/stream.py b/notebooks/stream.py
+new file mode 100644
+--- /dev/null
++++ b/notebooks/stream.py
+@@ -0,0 +1,14 @@
++from anthropic import Anthropic
++
++client = Anthropic()
++
++with client.messages.stream(
++    model="claude-haiku-4-5",
++    max_tokens=500,
++    messages=[{"role": "user", "content": "부산 여행 하루 일정 짜 줘"}],
++) as stream:
++    for text in stream.text_stream:
++        print(text, end="", flush=True)
++
++final = stream.get_final_message()
++print(final.usage)

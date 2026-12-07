@@ -1,0 +1,38 @@
+diff --git a/backend/main.py b/backend/main.py
+--- a/backend/main.py
++++ b/backend/main.py
+@@ -1,12 +1,27 @@
+ from fastapi import FastAPI
++from fastapi.responses import StreamingResponse
++from fastapi.middleware.cors import CORSMiddleware
+ from anthropic import Anthropic
+ from pydantic import BaseModel
+ 
+ app = FastAPI()
++app.add_middleware(
++    CORSMiddleware,
++    allow_origins=["http://localhost:5173"],
++    allow_methods=["*"],
++    allow_headers=["*"],
++)
+ client = Anthropic()
+ 
+ class ChatIn(BaseModel):
+     message: str
+ 
+-@app.post("/chat")
+-def chat(body: ChatIn):
+-    res = client.messages.create(model="claude-haiku-4-5", max_tokens=500, messages=[{"role": "user", "content": body.message}])
+-    return {"answer": res.content[0].text}
++def generate(message: str):
++    with client.messages.stream(
++        model="claude-haiku-4-5",
++        max_tokens=500,
++        messages=[{"role": "user", "content": message}],
++    ) as stream:
++        for text in stream.text_stream:
++            yield text
++
++@app.post("/chat")
++def chat(body: ChatIn):
++    return StreamingResponse(generate(body.message), media_type="text/event-stream")

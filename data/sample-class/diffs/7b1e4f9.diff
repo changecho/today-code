@@ -1,0 +1,20 @@
+diff --git a/frontend/src/Chat.jsx b/frontend/src/Chat.jsx
+--- a/frontend/src/Chat.jsx
++++ b/frontend/src/Chat.jsx
+@@ -1,9 +1,16 @@
+-import { useState } from "react";
++import { useEffect, useState } from "react";
+ 
+ export default function Chat() {
+   const [messages, setMessages] = useState([]);
+   const [input, setInput] = useState("");
+ 
++  useEffect(() => {
++    fetch("http://localhost:8000/history")
++      .then((res) => res.json())
++      .then((data) => setMessages(data));
++  }, []);
++
+   async function send() {
+     const text = input;
+     setInput("");

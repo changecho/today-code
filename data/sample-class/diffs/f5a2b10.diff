@@ -1,0 +1,54 @@
+diff --git a/backend/db.py b/backend/db.py
+new file mode 100644
+--- /dev/null
++++ b/backend/db.py
+@@ -0,0 +1,19 @@
++import sqlite3
++
++conn = sqlite3.connect("chat.db", check_same_thread=False)
++conn.execute("CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, role TEXT, text TEXT)")
++
++def save_message(role, text):
++    conn.execute("INSERT INTO messages (role, text) VALUES (?, ?)", (role, text))
++    conn.commit()
++
++def load_messages():
++    rows = conn.execute("SELECT role, text FROM messages ORDER BY id").fetchall()
++    result = []
++    for role, text in rows:
++        result.append({"role": role, "text": text})
++    return result
+diff --git a/backend/main.py b/backend/main.py
+--- a/backend/main.py
++++ b/backend/main.py
+@@ -1,6 +1,7 @@
+ from fastapi import FastAPI
+ from fastapi.responses import StreamingResponse
+ from fastapi.middleware.cors import CORSMiddleware
+ from anthropic import Anthropic
+ from pydantic import BaseModel
++from db import save_message, load_messages
+ 
+@@ -16,12 +17,25 @@ class ChatIn(BaseModel):
+ def generate(message: str):
++    save_message("user", message)
++    history = []
++    for m in load_messages():
++        history.append({"role": "user" if m["role"] == "user" else "assistant", "content": m["text"]})
++    answer = ""
+     with client.messages.stream(
+         model="claude-haiku-4-5",
+         max_tokens=500,
+-        messages=[{"role": "user", "content": message}],
++        messages=history,
+     ) as stream:
+         for text in stream.text_stream:
++            answer += text
+             yield text
++    save_message("ai", answer)
++
++@app.get("/history")
++def history():
++    return load_messages()
+ 
+ @app.post("/chat")

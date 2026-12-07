@@ -1,0 +1,12 @@
+diff --git a/frontend/src/Chat.jsx b/frontend/src/Chat.jsx
+--- a/frontend/src/Chat.jsx
++++ b/frontend/src/Chat.jsx
+@@ -5,7 +5,7 @@ export default function Chat() {
+   const [input, setInput] = useState("");
+ 
+   async function send() {
+-    setMessages([...messages, { role: "user", text: input }, { role: "ai", text: "" }]);
++    setMessages((prev) => [...prev, { role: "user", text: input }, { role: "ai", text: "" }]);
+     const res = await fetch("http://localhost:8000/chat", {
+       method: "POST",
+       headers: { "Content-Type": "application/json" },
