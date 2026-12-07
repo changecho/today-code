@@ -4,6 +4,6 @@
   { "sha": "c41e9a5", "date": "2026-12-01", "message": "화면: 받은 글자를 메시지에 이어 붙이기", "files": ["frontend/src/Chat.jsx"] },
   { "sha": "e09b3f7", "date": "2026-12-01", "message": "화면: 이전 메시지가 사라지는 문제 고침", "files": ["frontend/src/Chat.jsx"] },
   { "sha": "f5a2b10", "date": "2026-12-02", "message": "서버: 대화 기록을 SQLite에 저장", "files": ["backend/db.py", "backend/main.py"] },
-  { "sha": "3d8c6e2", "date": "2026-12-02", "message": "화면: 보내기 함수에서 대화 기록 같이 보내기", "files": ["frontend/src/Chat.jsx"] },
+  { "sha": "3d8c6e2", "date": "2026-12-02", "message": "화면: 받은 조각 이어 붙이기를 appendStream 함수로 빼기", "files": ["frontend/src/Chat.jsx"] },
   { "sha": "7b1e4f9", "date": "2026-12-02", "message": "화면: 처음 열 때 지난 대화 불러오기", "files": ["frontend/src/Chat.jsx"] }
 ]

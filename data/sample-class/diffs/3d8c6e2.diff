@@ -1,9 +1,24 @@
 diff --git a/frontend/src/Chat.jsx b/frontend/src/Chat.jsx
 --- a/frontend/src/Chat.jsx
 +++ b/frontend/src/Chat.jsx
-@@ -5,9 +5,10 @@ export default function Chat() {
+@@ -4,25 +4,31 @@ export default function Chat() {
+   const [messages, setMessages] = useState([]);
    const [input, setInput] = useState("");
  
++  async function appendStream(res) {
++    const reader = res.body.getReader();
++    const decoder = new TextDecoder();
++    while (true) {
++      const { done, value } = await reader.read();
++      if (done) break;
++      const piece = decoder.decode(value);
++      setMessages((prev) => {
++        const last = prev[prev.length - 1];
++        return [...prev.slice(0, -1), { ...last, text: last.text + piece }];
++      });
++    }
++  }
++
    async function send() {
 -    setMessages((prev) => [...prev, { role: "user", text: input }, { role: "ai", text: "" }]);
 +    const text = input;
@@ -15,8 +30,17 @@ diff --git a/frontend/src/Chat.jsx b/frontend/src/Chat.jsx
 -      body: JSON.stringify({ message: input }),
 +      body: JSON.stringify({ message: text }),
      });
-@@ -24,5 +25,4 @@ export default function Chat() {
-       });
-     }
+-    const reader = res.body.getReader();
+-    const decoder = new TextDecoder();
+-    while (true) {
+-      const { done, value } = await reader.read();
+-      if (done) break;
+-      const piece = decoder.decode(value);
+-      setMessages((prev) => {
+-        const last = prev[prev.length - 1];
+-        return [...prev.slice(0, -1), { ...last, text: last.text + piece }];
+-      });
+-    }
 -    setInput("");
++    await appendStream(res);
    }
