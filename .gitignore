@@ -1,0 +1,7 @@
+.env
+node_modules/
+data/*.db
+data/*.db-*
+dist/
+.DS_Store
+.superpowers/
