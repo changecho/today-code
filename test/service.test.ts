@@ -88,3 +88,25 @@ test('personalize gets only own id', async () => {
   await makeNote(deps, a.token, '2026-12-01', '');
   assert.deepEqual(calls.personalizeIds, [a.id]);
 });
+
+test('drops known from same or later date', async () => {
+  let personal: Personal = { known: [], memo_answers: [] };
+  const { a, deps, store, classId } = setup(async () => personal);
+  for (const date of ['2026-12-01', '2026-12-02']) {
+    store.saveNote({
+      student_id: a.id, class_id: classId, date, memo: '',
+      analysis: { topic: 'x', items: [{ ...analysis.items[0], id: `d${date}#loop` }] },
+      personal: { known: [], memo_answers: [] }, created_at: `${date}T09:00:00Z`,
+    });
+  }
+  personal = {
+    known: [
+      { item_id: 'Chat.jsx#loop', from_date: '2026-12-01', past_item_id: 'd2026-12-01#loop' },
+      { item_id: 'Chat.jsx#loop', from_date: '2026-12-02', past_item_id: 'd2026-12-02#loop' },
+    ],
+    memo_answers: [],
+  };
+  const r = await makeNote(deps, a.token, '2026-12-01', '');
+  assert.ok(r.ok);
+  if (r.ok) assert.deepEqual(r.note.personal.known, []);
+});

@@ -1,6 +1,7 @@
 'use agent';
 import { useInitialData, useModel, useTool } from '@flue/runtime';
 import * as v from 'valibot';
+import { checkEvidence } from '../evidence.ts';
 import { sourceFor } from '../sources/source.ts';
 import { getStore } from '../store.ts';
 import { MODEL } from './model.ts';
@@ -53,6 +54,10 @@ export function ClassAnalyzer() {
     description: '분류 결과를 저장하고 끝낸다. 마지막에 한 번만 부른다.',
     input: v.object({ topic: v.string(), items: v.array(Item) }),
     async run({ data }) {
+      const bad = checkEvidence(data.items, await source.listCommits(date), await source.getSyllabus());
+      if (bad.length) {
+        throw new Error(`근거를 확인할 수 없는 항목: ${bad.join(', ')}. commit은 오늘 sha, syllabus는 목차 줄을 그대로 쓴다.`);
+      }
       store.saveAnalysis(class_id, date, data);
       return { output: 'saved', terminate: true };
     },

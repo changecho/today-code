@@ -28,9 +28,10 @@ export async function ensureAnalysis(deps: Deps, classId: string, date: string):
   return job;
 }
 
-function verifyKnown(deps: Deps, studentId: string, analysis: ClassAnalysis, personal: Personal): Personal {
+function verifyKnown(deps: Deps, studentId: string, date: string, analysis: ClassAnalysis, personal: Personal): Personal {
   const focusIds = new Set(analysis.items.filter((i) => i.kind === 'focus').map((i) => i.id));
   const known = personal.known.filter((k) => {
+    if (k.from_date >= date) return false;
     if (!focusIds.has(k.item_id)) return false;
     const past = deps.store.getNote(studentId, k.from_date);
     return past?.analysis.items.some((i) => i.id === k.past_item_id && i.kind === 'focus') ?? false;
@@ -56,7 +57,7 @@ export async function makeNote(deps: Deps, token: string, date: string, memo: st
     date,
     memo,
     analysis,
-    personal: verifyKnown(deps, student.id, analysis, personal),
+    personal: verifyKnown(deps, student.id, date, analysis, personal),
     created_at: new Date().toISOString(),
   };
   deps.store.saveNote(note);
